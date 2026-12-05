@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فاتورة الطلب | صيدليات مدني</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#f1f6fb;
+ font-family:Tahoma,Arial;
+ color:#18334f;
+}
+header{
+ background:#07346f;
+ color:white;
+ padding:20px 6%;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+header h2{margin:0}
+header a{color:#16bce0;text-decoration:none}
+.container{max-width:800px;margin:30px auto;padding:15px}
+.panel{
+ background:white;
+ padding:25px;
+ border-radius:15px;
+ margin-bottom:20px;
+ box-shadow:0 5px 20px #07346f0c;
+}
+h3{color:#0756a5}
+label{display:block;margin:15px 0 7px;font-weight:bold}
+input,textarea{
+ width:100%;
+ padding:13px;
+ border:1px solid #dce5ee;
+ border-radius:9px;
+ font-size:15px;
+ font-family:inherit;
+}
+textarea{resize:vertical}
+button{
+ border:0;
+ border-radius:9px;
+ padding:13px 20px;
+ background:#0756a5;
+ color:white;
+ font-weight:bold;
+ cursor:pointer;
+}
+button:hover{background:#16bce0;color:#07346f}
+.primary{width:100%;margin-top:20px}
+.invoice{display:none}
+.invoice.show{display:block}
+.invoice-head{text-align:center;line-height:1.8}
+.invoice-head h2{color:#0756a5}
+.invoice-number{color:#71869b;font-size:13px}
+table{width:100%;border-collapse:collapse;margin-top:20px}
+th,td{
+ padding:12px 7px;
+ border-bottom:1px solid #e8eef4;
+ text-align:right;
+}
+th{background:#f1f6fb;color:#0756a5}
+.total-line{
+ display:flex;
+ justify-content:space-between;
+ padding:12px 0;
+ border-bottom:1px solid #edf1f5;
+}
+.final-total{font-size:20px;color:#0756a5;font-weight:bold}
+.note{color:#9a6a13;font-size:12px;line-height:1.8}
+.actions{display:flex;gap:10px;margin-top:20px}
+.actions button{flex:1}
+.secondary{background:#e7f2fb;color:#0756a5}
+@media print{
+ body{background:white}
+ header,.form-panel,.actions,.note{display:none!important}
+ .container{margin:0;padding:0}
+ .panel{box-shadow:none;border:0}
+ .invoice{display:block!important}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <h2>صيدليات مدني</h2>
+ <a href="products.html">العودة للمنتجات</a>
+</header>
+
+<main class="container">
+
+<section class="panel form-panel">
+ <h3>بيانات العميل</h3>
+
+ <form id="customerForm">
+
+  <label>اسم العميل</label>
+  <input id="customerName" required placeholder="الاسم بالكامل">
+
+  <label>رقم الموبايل</label>
+  <input id="customerPhone" type="tel" required placeholder="01XXXXXXXXX">
+
+  <label>العنوان بالتفصيل</label>
+  <textarea id="customerAddress" rows="3" required placeholder="الشارع والمنطقة وأقرب علامة مميزة"></textarea>
+
+  <label>ملاحظات إضافية</label>
+  <textarea id="customerNotes" rows="2" placeholder="ملاحظات على الطلب"></textarea>
+
+  <button class="primary" type="submit">
+   تأكيد الطلب وإصدار الفاتورة
+  </button>
+
+ </form>
+</section>
+
+<section class="panel invoice" id="invoice">
+
+ <div class="invoice-head">
+  <h2>صيدليات مدني</h2>
+  <div>MADANY PHARMACIES</div>
+  <h3>فاتورة طلب إلكترونية</h3>
+  <div class="invoice-number" id="invoiceNumber"></div>
+ </div>
+
+ <div id="customerDetails"></div>
+
+ <h3>تفاصيل المنتجات</h3>
+
+ <table>
+  <thead>
+   <tr>
+    <th>المنتج</th>
+    <th>الكمية</th>
+    <th>السعر</th>
+    <th>الإجمالي</th>
+   </tr>
+  </thead>
+  <tbody id="invoiceProducts"></tbody>
+ </table>
+
+ <div style="margin-top:20px">
+  <div class="total-line">
+   <span>إجمالي المنتجات</span>
+   <strong id="productsTotal"></strong>
+  </div>
+
+  <div class="total-line">
+   <span>رسوم التوصيل</span>
+   <strong>تحدد لاحقاً</strong>
+  </div>
+
+  <div class="total-line final-total">
+   <span>إجمالي المنتجات</span>
+   <strong id="finalTotal"></strong>
+  </div>
+ </div>
+
+ <p class="note">
+  فاتورة طلب مبدئية وليست فاتورة ضريبية أو إيصال بيع نهائي.
+  يتم تأكيد الأسعار والتوفر قبل تجهيز الطلب.
+ </p>
+
+ <div class="actions">
+  <button onclick="window.print()">طباعة الفاتورة</button>
+  <button class="secondary" onclick="location.href='products.html'">العودة للتسوق</button>
+ </div>
+
+</section>
+</main>
+
+<script>
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+ });
+}
+
+document.getElementById("customerForm").addEventListener("submit",function(e){
+ e.preventDefault();
+
+ let cart;
+ let products;
+
+ try{
+  cart=JSON.parse(localStorage.getItem("madanyCart")||"{}");
+  products=JSON.parse(localStorage.getItem("madanyProducts")||"{}");
+ }catch(error){
+  alert("حدث خطأ في بيانات السلة.");
+  return;
+ }
+
+ const ids=Object.keys(cart);
+
+ if(ids.length===0){
+  alert("السلة فارغة. أضف منتجات أولاً.");
+  return;
+ }
+
+ let total=0;
+ let rows="";
+
+ for(let id of ids){
+  let product=products[id];
+  let quantity=Number(cart[id]);
+
+  if(!product || !Number.isFinite(Number(product.price)) || Number(product.price)<=0){
+   alert("يوجد منتج لم يتم تحديد سعره بعد.");
+   return;
+  }
+
+  if(!Number.isInteger(quantity)||quantity<=0){
+   alert("يوجد خطأ في كمية أحد المنتجات.");
+   return;
+  }
+
+  let price=Number(product.price);
+  let lineTotal=price*quantity;
+  total+=lineTotal;
+
+  rows+=`
+   <tr>
+    <td>${escapeHTML(product.name)}</td>
+    <td>${quantity}</td>
+    <td>${price.toFixed(2)} ج</td>
+    <td>${lineTotal.toFixed(2)} ج</td>
+   </tr>
+  `;
+ }
+
+ let name=document.getElementById("customerName").value.trim();
+ let phone=document.getElementById("customerPhone").value.trim();
+ let address=document.getElementById("customerAddress").value.trim();
+ let notes=document.getElementById("customerNotes").value.trim();
+
+ document.getElementById("invoiceNumber").textContent=
+  "رقم الطلب: MD-"+Date.now().toString().slice(-8);
+
+ document.getElementById("customerDetails").innerHTML=`
+  <p><strong>اسم العميل:</strong> ${escapeHTML(name)}</p>
+  <p><strong>رقم الموبايل:</strong> ${escapeHTML(phone)}</p>
+  <p><strong>العنوان:</strong> ${escapeHTML(address)}</p>
+  ${notes?`<p><strong>ملاحظات:</strong> ${escapeHTML(notes)}</p>`:""}
+ `;
+
+ document.getElementById("invoiceProducts").innerHTML=rows;
+ document.getElementById("productsTotal").textContent=total.toFixed(2)+" جنيه";
+ document.getElementById("finalTotal").textContent=total.toFixed(2)+" جنيه";
+
+ document.getElementById("invoice").classList.add("show");
+ document.getElementById("invoice").scrollIntoView({behavior:"smooth"});
+
+ localStorage.removeItem("madanyCart");
+});
+</script>
+
+</body>
+</html>

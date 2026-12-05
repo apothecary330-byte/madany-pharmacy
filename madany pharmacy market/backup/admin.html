@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إدارة الأصناف | صيدليات مدني</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f1f5fb;
+ color:#17345b;
+}
+header{
+ background:linear-gradient(120deg,#07366e,#0879c9);
+ color:white;
+ padding:25px 15px;
+ text-align:center;
+}
+header h1{margin:0 0 8px}
+.container{max-width:1000px;margin:25px auto;padding:15px}
+.card{
+ background:white;
+ padding:22px;
+ border-radius:15px;
+ box-shadow:0 4px 15px #12345612;
+ margin-bottom:20px;
+}
+h2{color:#0756a5;margin-top:0}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:14px;
+}
+label{font-weight:bold;font-size:14px}
+input,select{
+ width:100%;
+ padding:12px;
+ margin-top:7px;
+ border:1px solid #ccd8e8;
+ border-radius:8px;
+ font-size:15px;
+}
+button{
+ border:0;
+ padding:12px 16px;
+ border-radius:8px;
+ cursor:pointer;
+ font-weight:bold;
+}
+.primary{background:#0874c5;color:white}
+.search-btn{width:100%;margin-top:12px}
+.save{width:100%;margin-top:18px}
+.preview{
+ margin-top:15px;
+ min-height:160px;
+ background:#f4f8fc;
+ border:1px dashed #aabbd0;
+ border-radius:10px;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ padding:12px;
+ text-align:center;
+}
+.preview img{
+ max-width:180px;
+ max-height:190px;
+ object-fit:contain;
+}
+.result-images{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:10px;
+ margin-top:12px;
+}
+.result{
+ border:2px solid #dce5ef;
+ border-radius:10px;
+ padding:8px;
+ text-align:center;
+}
+.result img{
+ width:100%;
+ height:120px;
+ object-fit:contain;
+}
+.result button{width:100%;margin-top:8px}
+.stats{
+ background:#e6f3ff;
+ padding:15px;
+ border-radius:10px;
+ margin-bottom:15px;
+ font-weight:bold;
+}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{
+ padding:12px 8px;
+ text-align:center;
+ border-bottom:1px solid #e5eaf0;
+}
+th{background:#edf5fd}
+.actions{display:flex;gap:5px;justify-content:center}
+.edit{background:#e6f2ff;color:#0756a5}
+.delete{background:#ffe9e9;color:#c62828}
+.note{font-size:13px;color:#68798c;line-height:1.8}
+@media(max-width:600px){
+ .grid{grid-template-columns:1fr}
+ .card{padding:15px}
+ .result-images{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <h1>صيدليات مدني</h1>
+ <p>MADANY PHARMACIES | إدارة الأصناف</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+ <h2>إضافة صنف جديد</h2>
+
+ <form id="productForm">
+
+  <div class="grid">
+
+   <div>
+    <label>اسم الصنف *</label>
+    <input id="name" required placeholder="مثال: Panadol Extra">
+   </div>
+
+   <div>
+    <label>التركيز أو الحجم</label>
+    <input id="strength" placeholder="مثال: 500 mg أو 100 ml">
+   </div>
+
+   <div>
+    <label>السعر بالجنيه *</label>
+    <input id="price" type="number" min="0" step="0.01" required>
+   </div>
+
+   <div>
+    <label>الكمية المتاحة</label>
+    <input id="stock" type="number" min="0" step="1" value="0">
+   </div>
+
+   <div>
+    <label>القسم *</label>
+    <select id="category" required>
+     <option value="">اختر القسم</option>
+     <option value="Drugs">Drugs</option>
+     <option value="Cosmetics">Cosmetics</option>
+     <option value="Vitamins">Vitamins</option>
+     <option value="Milk & Infant Nutrition">Milk & Infant Nutrition</option>
+    </select>
+   </div>
+
+  </div>
+
+  <div style="margin-top:22px">
+   <h2>صورة المنتج الأصلية</h2>
+   <label>ابحث باسم الصنف والتركيز</label>
+   <button type="button" class="primary search-btn" id="searchImage">
+    البحث عن صور المنتج
+   </button>
+
+   <div class="preview" id="preview">
+    لم يتم اختيار صورة بعد
+   </div>
+
+   <div id="imageResults" class="result-images"></div>
+
+   <p class="note">
+    البحث عن الصور يحتاج توصيل خدمة صور خارجية في المرحلة التالية.
+    لا توجد نتائج بحث حقيقية في هذه النسخة حتى يتم الربط.
+    يمكنك إضافة رابط صورة موثوق يدويًا مؤقتًا.
+   </p>
+
+   <label>رابط صورة العبوة (اختياري)</label>
+   <input id="imageUrl" type="url" placeholder="ضع رابط الصورة هنا">
+   <button type="button" class="primary search-btn" id="previewImage">
+    معاينة الصورة
+   </button>
+  </div>
+
+  <button class="primary save" type="submit" id="saveButton">
+   حفظ الصنف
+  </button>
+
+  <button type="button" id="cancelButton" style="display:none;margin-top:10px;width:100%">
+   إلغاء التعديل
+  </button>
+
+ </form>
+</div>
+
+<div class="card">
+ <h2>الأصناف المسجلة</h2>
+ <div class="stats">
+  إجمالي الأصناف: <span id="count">0</span>
+ </div>
+
+ <input id="search" placeholder="ابحث عن صنف...">
+
+ <div class="table-wrap">
+  <table>
+   <thead>
+    <tr>
+     <th>الصورة</th>
+     <th>اسم الصنف</th>
+     <th>التركيز</th>
+     <th>السعر</th>
+     <th>الكمية</th>
+     <th>القسم</th>
+     <th>الإجراءات</th>
+    </tr>
+   </thead>
+   <tbody id="productList"></tbody>
+  </table>
+ </div>
+
+ <p id="emptyMessage" style="text-align:center;color:#777">
+  لا توجد أصناف مسجلة حتى الآن.
+ </p>
+</div>
+
+<p class="note">
+البيانات في هذه النسخة محفوظة على نفس المتصفح والجهاز فقط.
+لم يتم بعد ربط لوحة الإدارة بصفحة المتجر أو بقاعدة بيانات مشتركة.
+</p>
+
+</div>
+
+<script>
+const KEY = "madanyProducts";
+let products = [];
+let editingId = null;
+let selectedImage = "";
+
+try {
+ const saved = JSON.parse(localStorage.getItem(KEY) || "[]");
+ if(Array.isArray(saved)) products = saved;
+} catch(e) {
+ products = [];
+}
+
+const $ = id => document.getElementById(id);
+
+function safe(value){
+ return String(value ?? "").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function saveData(){
+ localStorage.setItem(KEY,JSON.stringify(products));
+}
+
+function showPreview(url){
+ selectedImage = url;
+ $("imageUrl").value = url;
+ $("preview").innerHTML = "";
+
+ const img = document.createElement("img");
+ img.src = url;
+ img.alt = "صورة المنتج";
+ img.onerror = () => {
+  $("preview").textContent = "تعذر تحميل الصورة. راجع الرابط.";
+  selectedImage = "";
+ };
+ $("preview").appendChild(img);
+}
+
+$("previewImage").onclick = () => {
+ const url = $("imageUrl").value.trim();
+ if(!url) return alert("أدخل رابط الصورة أولاً");
+ showPreview(url);
+};
+
+$("searchImage").onclick = () => {
+ const name = $("name").value.trim();
+ const strength = $("strength").value.trim();
+
+ if(!name) return alert("اكتب اسم الصنف أولاً");
+
+ const query = encodeURIComponent(name + " " + strength + " package");
+ window.open(
+  "https://www.google.com/search?tbm=isch&q=" + query,
+  "_blank"
+ );
+ alert("اختر صورة العبوة المناسبة من البحث، ثم انسخ رابط الصورة وضعه في خانة رابط الصورة لمعاينتها.");
+};
+
+function render(){
+ const term = $("search").value.trim().toLowerCase();
+ const filtered = products.filter(p =>
+  String(p.name || p.title || "").toLowerCase().includes(term)
+ );
+
+ $("count").textContent = products.length;
+ $("emptyMessage").hidden = filtered.length > 0;
+ $("productList").innerHTML = "";
+
+ filtered.forEach(p => {
+  const tr = document.createElement("tr");
+  const img = p.image
+   ? `<img src="${safe(p.image)}" style="width:45px;height:45px;object-fit:contain" alt="">`
+   : "—";
+
+  tr.innerHTML = `
+   <td>${img}</td>
+   <td>${safe(p.name || p.title)}</td>
+   <td>${safe(p.strength || "")}</td>
+   <td>${Number(p.price || 0).toFixed(2)}</td>
+   <td>${Number(p.stock || 0)}</td>
+   <td>${safe(p.category)}</td>
+   <td>
+    <div class="actions">
+     <button class="edit" data-edit="${safe(p.id)}">تعديل</button>
+     <button class="delete" data-delete="${safe(p.id)}">حذف</button>
+    </div>
+   </td>
+  `;
+  $("productList").appendChild(tr);
+ });
+}
+
+$("productForm").onsubmit = event => {
+ event.preventDefault();
+
+ const product = {
+  id: editingId || String(Date.now()),
+  name: $("name").value.trim(),
+  strength: $("strength").value.trim(),
+  price: Number($("price").value),
+  stock: Number($("stock").value || 0),
+  category: $("category").value,
+  image: selectedImage || $("imageUrl").value.trim()
+ };
+
+ if(!product.name || !product.category ||
+    !Number.isFinite(product.price) || product.price < 0 ||
+    !Number.isInteger(product.stock) || product.stock < 0){
+  return alert("راجع بيانات الصنف");
+ }
+
+ if(editingId){
+  const index = products.findIndex(p => String(p.id) === editingId);
+  if(index !== -1) products[index] = {...products[index],...product};
+ }else{
+  products.push(product);
+ }
+
+ saveData();
+ resetForm();
+ render();
+ alert("تم حفظ الصنف بنجاح");
+};
+
+$("productList").onclick = event => {
+ const editId = event.target.dataset.edit;
+ const deleteId = event.target.dataset.delete;
+
+ if(editId){
+  const p = products.find(x => String(x.id) === editId);
+  if(!p) return;
+
+  editingId = editId;
+  $("name").value = p.name || p.title || "";
+  $("strength").value = p.strength || "";
+  $("price").value = p.price ?? 0;
+  $("stock").value = p.stock ?? 0;
+  $("category").value = p.category || "";
+  $("imageUrl").value = p.image || "";
+  selectedImage = p.image || "";
+
+  $("preview").innerHTML = "";
+  if(selectedImage){
+   const img = document.createElement("img");
+   img.src = selectedImage;
+   img.alt = "صورة المنتج";
+   $("preview").appendChild(img);
+  }else{
+   $("preview").textContent = "لم يتم اختيار صورة بعد";
+  }
+
+  $("saveButton").textContent = "حفظ التعديلات";
+  $("cancelButton").style.display = "block";
+  window.scrollTo({top:0,behavior:"smooth"});
+ }
+
+ if(deleteId){
+  if(!confirm("هل تريد حذف الصنف؟")) return;
+  products = products.filter(p => String(p.id) !== deleteId);
+  saveData();
+  render();
+  if(editingId === deleteId) resetForm();
+ }
+};
+
+function resetForm(){
+ $("productForm").reset();
+ $("stock").value = 0;
+ $("preview").textContent = "لم يتم اختيار صورة بعد";
+ $("imageResults").innerHTML = "";
+ selectedImage = "";
+ editingId = null;
+ $("saveButton").textContent = "حفظ الصنف";
+ $("cancelButton").style.display = "none";
+}
+
+$("cancelButton").onclick = resetForm;
+$("search").oninput = render;
+
+render();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,38 @@
+async function loadCSVProducts() {
+  const response = await fetch("./mmm22.csv");
+
+  if (!response.ok) {
+    throw new Error("لم يتم العثور على ملف mmm22.csv");
+  }
+
+  const buffer = await response.arrayBuffer();
+  const workbook = XLSX.read(buffer, { type: "array" });
+  const sheet = workbook.Sheets[workbook.SheetNames[0]];
+
+  const rows = XLSX.utils.sheet_to_json(sheet, {
+    header: 1,
+    defval: ""
+  });
+
+  const products = [];
+
+  rows.forEach((row, index) => {
+    const price = Number(String(row[0]).replace(/,/g, "").trim());
+    const name = String(row[1] || "").trim();
+
+    if (!name || !Number.isFinite(price) || price <= 0) return;
+
+    if (["صنف", "اسم الصنف", "الصنف"].includes(name)) return;
+
+    products.push({
+      id: "md_" + index,
+      name: name,
+      price: price,
+      stock: 10,
+      category: "Drugs",
+      image: ""
+    });
+  });
+
+  return products;
+}
